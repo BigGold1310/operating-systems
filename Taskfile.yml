@@ -1,0 +1,50 @@
+version: "3"
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  lint:
+    desc: Lint Containerfile, shell scripts and commit messages
+    cmds:
+      - hadolint Containerfile
+      - shellcheck -x --source-path=SCRIPTDIR build_files/*.sh scripts/*.sh
+      - task: lint:commits
+
+  lint:commits:
+    desc: Check conventional commits (since the latest tag, or the whole history if there is none yet)
+    cmds:
+      - |
+        if git describe --tags --abbrev=0 >/dev/null 2>&1; then
+          cog check --from-latest-tag
+        else
+          echo "no tag yet, checking the whole history"
+          cog check
+        fi
+
+  keys:generate:
+    desc: Generate the cosign key pair (set COSIGN_PASSWORD first). Private key -> CI variable, never commit.
+    preconditions:
+      - sh: '[ -n "$COSIGN_PASSWORD" ]'
+        msg: export COSIGN_PASSWORD to a strong passphrase first
+    cmds:
+      - cosign generate-key-pair --output-key-prefix cosign && mv cosign.pub keys/cosign.pub
+
+  verify-base:
+    desc: Verify the pinned base image signature
+    cmds: [scripts/verify-base.sh]
+
+  version:
+    desc: Print the next image version
+    cmds: [scripts/version.sh]
+
+  build:
+    desc: Build the image locally with buildah
+    cmds:
+      - scripts/verify-base.sh
+      - scripts/build.sh "$(scripts/version.sh)"
+
+  pins:update:
+    desc: Recompute checksum pins from the versions in the Containerfile
+    cmds: [scripts/update-pins.sh]

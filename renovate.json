@@ -1,0 +1,45 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "timezone": "Europe/Zurich",
+  "platformAutomerge": true,
+  "mise": { "enabled": true },
+  "customDatasources": {
+    "proton-pass": {
+      "defaultRegistryUrlTemplate": "https://proton.me/download/pass/linux/version.json",
+      "format": "json",
+      "transformTemplates": [
+        "{\"releases\": [Releases[CategoryName = 'Stable'].{\"version\": Version}]}"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Version pins in the Containerfile marked with '# renovate:'",
+      "managerFilePatterns": ["/(^|/)Containerfile$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+ARG \\w+_VERSION=(?<currentValue>\\S+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "wayblue base image: signature is verified in CI, so merge automatically once the pipeline is green",
+      "matchPackageNames": ["ghcr.io/wayblueorg/hyprland"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": true,
+      "schedule": ["at any time"]
+    },
+    {
+      "description": "Checksums are recomputed; humans must review the artifacts' new hashes",
+      "matchDepNames": ["proton-pass", "microsoft/vscode"],
+      "automerge": false,
+      "postUpgradeTasks": {
+        "commands": ["scripts/update-pins.sh"],
+        "fileFilters": ["Containerfile"],
+        "executionMode": "update"
+      }
+    }
+  ]
+}

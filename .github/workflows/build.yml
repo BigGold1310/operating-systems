@@ -1,0 +1,90 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *" # daily: picks up merged base-digest bumps and refreshed Fedora packages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign
+    env:
+      REGISTRY: ghcr.io
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # cog check needs history
+
+      - name: Install tools (mise)
+        uses: jdx/mise-action@v2
+        with:
+          install: true
+
+      - name: Lint
+        run: task lint
+
+      - name: Verify base image signature
+        run: task verify-base
+
+      - name: Compute version
+        id: version
+        run: echo "version=$(scripts/version.sh)" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: scripts/build.sh "${{ steps.version.outputs.version }}"
+
+      - name: Export image for scanning
+        run: |
+          . scripts/lib.sh
+          buildah push "${IMAGE_REPO}:${{ steps.version.outputs.version }}" oci:/tmp/image-oci
+
+      - name: Scan (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          input: /tmp/image-oci
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "0" # report only; tighten once the baseline is known
+
+      - name: Log in to ghcr.io
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # buildah and cosign keep separate credential stores, so log in to both
+          printf '%s' "$GH_TOKEN" | buildah login -u "${{ github.actor }}" --password-stdin ghcr.io
+          printf '%s' "$GH_TOKEN" | cosign login -u "${{ github.actor }}" --password-stdin ghcr.io
+
+      - name: Push and sign
+        if: github.event_name != 'pull_request'
+        env:
+          COSIGN_PRIVATE_KEY_B64: ${{ secrets.COSIGN_PRIVATE_KEY_B64 }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          . scripts/lib.sh
+          v='${{ steps.version.outputs.version }}'
+          buildah push --digestfile /tmp/digest "${IMAGE_REPO}:${v}"
+          ref="${IMAGE_REPO}@$(cat /tmp/digest)"
+          scripts/sign.sh "$ref"
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            for t in latest "${v%%.*}"; do
+              buildah tag "${IMAGE_REPO}:${v}" "${IMAGE_REPO}:${t}"
+              buildah push "${IMAGE_REPO}:${t}"
+            done
+          fi

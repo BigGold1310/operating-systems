@@ -1,0 +1,9 @@
+[settings]
+lockfile = true
+
+[tools]
+task = "3.54.0"
+cosign = "3.1.4"
+cocogitto = "7.0.0"
+hadolint = "2.15.1"
+shellcheck = "0.11.0"

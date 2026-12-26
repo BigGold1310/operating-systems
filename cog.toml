@@ -1,0 +1,2 @@
+# Cocogitto is used for conventional-commit linting only (versions are date-based).
+ignore_merge_commits = true
