@@ -25,12 +25,12 @@ jobs:
     env:
       REGISTRY: ghcr.io
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0 # cog check needs history
 
       - name: Install tools (mise)
-        uses: jdx/mise-action@v2
+        uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2
         with:
           install: true
 
@@ -53,7 +53,7 @@ jobs:
           buildah push "${IMAGE_REPO}:${{ steps.version.outputs.version }}" oci:/tmp/image-oci
 
       - name: Scan (Trivy)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           input: /tmp/image-oci
           scanners: vuln
