@@ -8,7 +8,7 @@ ARG IMAGE_REPO=ghcr.io/biggold1310/operating-systems
 ARG VCS_REF=unknown
 
 # renovate: datasource=github-tags depName=microsoft/vscode
-ARG VSCODE_VERSION=1.147.0
+ARG VSCODE_VERSION=1.151.1
 # renovate: datasource=custom.proton-pass depName=proton-pass
 ARG PROTON_PASS_VERSION=1.46.0
 ARG PROTON_PASS_SHA512=d18acd49bd087589d098f421d04e5bd1dc5c642ad93870373382935bd741f6d566c07b375d6f332cd70a1beb8056de52214cf4fa14a95fab758150e3d614dd76
