@@ -3,6 +3,7 @@
   "extends": ["config:best-practices"],
   "timezone": "Europe/Zurich",
   "platformAutomerge": true,
+  "prHourlyLimit": 10,
   "mise": { "enabled": true },
   "customDatasources": {
     "proton-pass": {
@@ -24,6 +25,16 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "One PR for all mise tools: they share mise.toml and mise.lock",
+      "matchManagers": ["mise"],
+      "groupName": "mise tools"
+    },
+    {
+      "description": "One PR for GitHub Actions and runner versions",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    },
     {
       "description": "wayblue base image: signature is verified in CI, so merge automatically once the pipeline is green",
       "matchPackageNames": ["ghcr.io/wayblueorg/hyprland"],
