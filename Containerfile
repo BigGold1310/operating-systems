@@ -10,8 +10,8 @@ ARG VCS_REF=unknown
 # renovate: datasource=github-tags depName=microsoft/vscode
 ARG VSCODE_VERSION=1.147.0
 # renovate: datasource=custom.proton-pass depName=proton-pass
-ARG PROTON_PASS_VERSION=1.44.0
-ARG PROTON_PASS_SHA512=3e65dc781931a35520e3cf6e73499e3e2f21b295d4c9c89559005f7952a857890099bfa4f822058dba6cedcbefb437b10e354a81693de35845def8a4cb2f6070
+ARG PROTON_PASS_VERSION=1.46.0
+ARG PROTON_PASS_SHA512=d18acd49bd087589d098f421d04e5bd1dc5c642ad93870373382935bd741f6d566c07b375d6f332cd70a1beb8056de52214cf4fa14a95fab758150e3d614dd76
 
 LABEL org.opencontainers.image.title="operating-systems" \
       org.opencontainers.image.version="${IMAGE_VERSION}" \
