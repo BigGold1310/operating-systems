@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Base image is pinned by digest and bumped by Renovate. Its signature is
 # verified in CI (scripts/verify-base.sh) before every build.
-FROM ghcr.io/wayblueorg/hyprland:latest@sha256:2014af14f1a819b21e651334f2edce5c171b25c9d62d4fffb2901fcd1f03ef24
+FROM ghcr.io/wayblueorg/hyprland:latest@sha256:c5ee5261612a4f1d8b24f04fe1101f6933ca37ee9a9a7ae779ff3396b4e55d3f
 
 ARG IMAGE_VERSION=0.0.0-dev
 ARG IMAGE_REPO=ghcr.io/biggold1310/operating-systems
