@@ -7,10 +7,13 @@ COSIGN_PRIVATE_KEY=$(printf '%s' "$COSIGN_PRIVATE_KEY_B64" | base64 -d)
 export COSIGN_PRIVATE_KEY
 export COSIGN_YES=true
 
-# The host's policy.json (containers/image) only reads the legacy `sha256-<digest>.sig`
-# signature, not the bundle format that cosign 3 writes by default.
+# Key signature in both formats. The host's policy.json (containers/image) only reads the legacy
+# `sha256-<digest>.sig`; the bundle is cosign 3's default.
 cosign sign --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY "$ref"
 cosign verify --new-bundle-format=false --key "$ROOT/keys/cosign.pub" "$ref" >/dev/null
+cosign sign --key env://COSIGN_PRIVATE_KEY "$ref"
+cosign verify --key "$ROOT/keys/cosign.pub" "$ref" >/dev/null
+"$ROOT/scripts/verify-host.sh" "$ref"
 
 # Keyless: uses the GitHub Actions OIDC token (needs `id-token: write`).
 cosign sign "$ref"

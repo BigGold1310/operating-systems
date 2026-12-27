@@ -29,11 +29,13 @@ systemctl reboot
   `scripts/update-pins.sh`) need a human review of the hashes.
 - Merge to `main` → verify base signature → build (buildah, rootless) → scan → sign → release aliases.
 - Signing is dual: a cosign key (enforced on the host by `policy.json`) and keyless GitHub OIDC (audit via Rekor).
+  The key signature is written in both the legacy format (read by the host) and the cosign bundle format;
+  `scripts/verify-host.sh` fails the release if the host policy would reject the image.
 
 Verify manually:
 
 ```sh
-cosign verify --new-bundle-format=false --key keys/cosign.pub ghcr.io/biggold1310/operating-systems:latest
+cosign verify --key keys/cosign.pub ghcr.io/biggold1310/operating-systems:latest
 cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity "https://github.com/BigGold1310/operating-systems/.github/workflows/build.yml@refs/heads/main" \
   ghcr.io/biggold1310/operating-systems:latest
