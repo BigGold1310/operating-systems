@@ -3,7 +3,7 @@ lockfile = true
 
 [tools]
 task = "3.54.0"
-cosign = "3.1.4"
+cosign = "3.1.7"
 cocogitto = "7.0.0"
 hadolint = "2.17.0"
 shellcheck = "0.11.0"
