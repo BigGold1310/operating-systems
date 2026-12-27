@@ -33,7 +33,7 @@ systemctl reboot
 Verify manually:
 
 ```sh
-cosign verify --key keys/cosign.pub ghcr.io/biggold1310/operating-systems:latest
+cosign verify --new-bundle-format=false --key keys/cosign.pub ghcr.io/biggold1310/operating-systems:latest
 cosign verify --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity "https://github.com/BigGold1310/operating-systems/.github/workflows/build.yml@refs/heads/main" \
   ghcr.io/biggold1310/operating-systems:latest
