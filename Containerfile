@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # Base image is pinned by digest and bumped by Renovate. Its signature is
 # verified in CI (scripts/verify-base.sh) before every build.
 FROM ghcr.io/wayblueorg/hyprland:latest@sha256:2014af14f1a819b21e651334f2edce5c171b25c9d62d4fffb2901fcd1f03ef24
