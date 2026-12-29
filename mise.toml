@@ -5,5 +5,5 @@ lockfile = true
 task = "3.55.0"
 cosign = "3.1.7"
 cocogitto = "7.0.0"
-hadolint = "2.17.0"
+hadolint = "2.19.0"
 shellcheck = "0.12.0"
